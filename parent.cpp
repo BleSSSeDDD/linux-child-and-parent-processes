@@ -24,17 +24,20 @@ int main(int argc, char* argv[]) {
     pid_t pid = fork();
 
     if (pid == 0) {
-    	execv("child", argv);
-    	}
+        execv("./child", argv);
+        perror("execv");
+        _exit(127);
+    }
     else if (pid == -1) {
-        perror("Error: ");
+        perror("fork");
+        return 1;
     }
     else {
 	cout << "РОДИТЕЛЬ - id дочернего процесса: " << pid << "\n";
 	while (waitpid(pid, &status, WNOHANG) == 0) {
 		clock_gettime(CLOCK_REALTIME, &start);
 		cout << "\nВремя ( секунды ): " << start.tv_sec << "\n\n";
-	    sleep(0.5);
+	    usleep(500000);
 	    }
     }
     cout << "Код завершения дочернего процесса: " << WEXITSTATUS(status) << "\n";
