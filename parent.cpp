@@ -3,6 +3,7 @@
 #include <unistd.h>
 #include <time.h>
 #include <sys/wait.h>
+#include <filesystem>
 #include <iostream>
 
 using namespace std;
@@ -16,12 +17,18 @@ int main(int, char* argv[]) {
     cout << "РОДИТЕЛЬ - id свой: " << getpid() << "\n"
         << "РОДИТЕЛЬ - id родителя:" << getppid() << endl;
 
+    error_code error;
+    auto executable = filesystem::read_symlink("/proc/self/exe", error);
+    if (error) {
+        cerr << "/proc/self/exe: " << error.message() << endl;
+        return 1;
+    }
+    string child = (executable.parent_path() / "child").string();
     pid_t pid = fork();
 
     if (pid == 0) {
-        char child[] = "./child";
-        argv[0] = child;
-        execv("./child", argv);
+        argv[0] = child.data();
+        execv(child.c_str(), argv);
         perror("execv");
         _exit(127);
     }

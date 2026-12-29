@@ -3,11 +3,11 @@
 The parent calls `fork` and runs `child` with `execv`. Both print their process IDs.
 The parent polls `waitpid` and prints the child's exit status.
 
-Build and run from the same directory on Linux:
+On Linux, build both executables in the same directory. Run `parent` from anywhere.
 
 ```sh
 g++ child.cpp -o child
-g++ parent.cpp -o parent
+g++ -std=c++17 parent.cpp -o parent
 ./parent one two
 ```
 
